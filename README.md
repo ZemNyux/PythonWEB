@@ -9,7 +9,7 @@
 ```bash
 cp .env.example .env          # задайте DJANGO_SECRET_KEY
 source .venv/bin/activate     # або створіть venv на Python 3.14+
-pip install "django>=6.1.3" "djangorestframework>=3.18.3"
+pip install "django>=6.1.3" "djangorestframework>=3.18.3" "pillow>=13.0.0"
 python manage.py migrate
 python manage.py runserver
 python manage.py test
@@ -53,17 +53,17 @@ python manage.py test
 - `branches`: філії, хронологія, факти
 
 ### Додаток `company` («Моя компанія») — 5 сутностей
-Кожна модель має **5 полів** (без урахування `id`). Після `migrate` у `db.sqlite3` з’являються **порожні** таблиці:
+У моделях `company` поля редагуються через Django Admin. Після `migrate` у `db.sqlite3` з’являються демонстраційні записи:
 
 | Модель | Призначення | Поля |
 |--------|-------------|------|
 | `Department` | Відділ | name, code, description, head_name, is_active |
 | `Employee` | Працівник | full_name, position, email, phone, department |
-| `Project` | Проєкт | title, code, status, budget, start_date |
+| `Project` | Проєкт | title, code, status, budget, start_date, image |
 | `Client` | Клієнт | name, industry, contact_email, country, is_active |
 | `Contract` | Договір | number, title, amount, signed_on, client |
 
-Адмінка: `/admin/` (після `createsuperuser`).
+Адмінка: `/admin/` (після `createsuperuser`). У формі проєкту можна прикріпити зображення: воно зберігається у `media/projects/` і показується в списку та картці редагування. Для локального запуску файли доступні за `/media/`; папка `media/` не додається до Git.
 
 ### Кастомна панель керування
 

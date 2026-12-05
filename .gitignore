@@ -376,4 +376,5 @@ ENV/
 .idea/
 .vscode/
 staticfiles/
+media/
 .DS_Store

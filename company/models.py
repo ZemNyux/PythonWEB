@@ -54,6 +54,7 @@ class Project(models.Model):
     status = models.CharField('Статус', max_length=16, choices=STATUS_CHOICES, default='planned')
     budget = models.DecimalField('Бюджет', max_digits=12, decimal_places=2)
     start_date = models.DateField('Дата старту')
+    image = models.ImageField('Зображення', upload_to='projects/', blank=True)
 
     class Meta:
         ordering = ['-start_date', 'title']
