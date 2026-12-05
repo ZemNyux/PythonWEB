@@ -4,10 +4,13 @@ from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import include, path
 from django.views.generic import RedirectView
 from company.views import api_company
+from company.api import api_router
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/company/', api_company, name='api_company'),
+    path('api/', include(api_router.urls)),
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 
     path('history/', RedirectView.as_view(url='/branches/history/', permanent=False)),
     path('branch/', RedirectView.as_view(url='/branches/', permanent=False)),

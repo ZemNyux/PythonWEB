@@ -9,7 +9,7 @@
 ```bash
 cp .env.example .env          # задайте DJANGO_SECRET_KEY
 source .venv/bin/activate     # або створіть venv на Python 3.14+
-pip install "django>=6.1.3"
+pip install "django>=6.1.3" "djangorestframework>=3.18.3"
 python manage.py migrate
 python manage.py runserver
 python manage.py test
@@ -102,6 +102,20 @@ python manage.py test
 ## Окремий React-клієнт
 
 У папці [`react-client/`](react-client/) розміщено окремий React-застосунок для панелі компанії. Він отримує дані з Django API `GET /api/company/` та показує відділи, працівників, проєкти, клієнтів і договори.
+
+## REST API для «Моя Компанія»
+
+Дані також доступні як окремі колекції Django REST Framework. Відкрийте `/api/` для каталогу ендпоїнтів і Browsable API або додайте `?format=json`, щоб переглянути чистий JSON.
+
+| Колекція | Список | Один запис |
+| --- | --- | --- |
+| Відділи | `/api/departments/` | `/api/departments/<id>/` |
+| Працівники | `/api/employees/` | `/api/employees/<id>/` |
+| Проєкти | `/api/projects/` | `/api/projects/<id>/` |
+| Клієнти | `/api/clients/` | `/api/clients/<id>/` |
+| Договори | `/api/contracts/` | `/api/contracts/<id>/` |
+
+Ендпоїнти доступні для читання; зміни даних виконуються через Django Admin. `/api/company/` залишається сумісним агрегованим маршрутом для React-клієнта.
 
 Запуск локально:
 
