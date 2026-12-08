@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e5db">
+  <title>Praha — музыкальный архив</title>
+  <link rel="stylesheet" href="client.css?v=3">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="client.html" aria-label="Praha — музыкальный архив">
+      <span class="brand-mark">P</span>
+      <span class="brand-copy"><strong>praha</strong><small>музыкальный архив</small></span>
+    </a>
+    <p class="nav-caption">Коллекция</p>
+    <nav class="side-nav" aria-label="Разделы каталога">
+      <button class="nav-item active" data-section="artists"><span class="nav-icon">◉</span>Исполнители</button>
+      <button class="nav-item" data-section="albums"><span class="nav-icon">▣</span>Альбомы</button>
+      <button class="nav-item" data-section="tracks"><span class="nav-icon">♫</span>Треки</button>
+      <button class="nav-item" data-section="genres"><span class="nav-icon">◌</span>Жанры</button>
+    </nav>
+    <div class="sidebar-footer"><span class="online-dot"></span>Django API · локально</div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <p class="breadcrumb">Прага <span>/</span> Фонотека <span>/</span> <strong id="breadcrumb-section">Исполнители</strong></p>
+      <button class="refresh-button" id="refresh-button" type="button" aria-label="Обновить данные" title="Обновить данные">↻</button>
+    </header>
+
+    <section class="page-intro">
+      <p class="eyebrow">Прага · музыкальный архив · API v1</p>
+      <div class="intro-line">
+        <div>
+          <h1 id="page-title">Исполнители</h1>
+          <p class="intro-copy">Звуки города — в вашем локальном каталоге.<br class="desktop-break"> Выберите раздел, чтобы открыть записи и связанные данные.</p>
+        </div>
+        <span class="api-badge"><span></span>API · онлайн</span>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Статистика каталога">
+      <article class="stat-card"><span>Исполнители</span><strong id="count-artists">—</strong></article>
+      <article class="stat-card"><span>Альбомы</span><strong id="count-albums">—</strong></article>
+      <article class="stat-card"><span>Треки</span><strong id="count-tracks">—</strong></article>
+      <article class="stat-card"><span>Жанры</span><strong id="count-genres">—</strong></article>
+    </section>
+
+    <section class="catalog-section" aria-label="Содержимое каталога">
+      <div class="catalog-heading">
+        <h2 id="list-title">Все исполнители <span id="list-count">—</span></h2>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск в каталоге…" autocomplete="off" aria-label="Поиск в каталоге"></label>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Подключение к локальному API…</p>
+      <section id="results" class="results-grid" aria-label="Результаты каталога"></section>
+    </section>
+  </main>
+</div>
+<script src="client.js?v=2" defer></script>
+</body>
+</html>
