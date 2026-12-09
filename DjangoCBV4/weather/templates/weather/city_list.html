@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Міста</title>
+</head>
+<body>
+  <main>
+    <h1>Міста України</h1>
+    <p>Оновлено: {{ updated_at }}; міст у списку: {{ total_cities }}</p>
+    <ul>
+      {% for city in cities %}
+        <li>{{ city.name }} — {{ city.population }} мешканців, {{ city.region }}</li>
+      {% empty %}
+        <li>Міста поки не додані.</li>
+      {% endfor %}
+    </ul>
+  </main>
+</body>
+</html>

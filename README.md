@@ -1,77 +1,32 @@
 # PythonWEB
-PythonBackend.OOP. Web Application Development Using Python
 
-# Корпоративний веб-портал ZemNyux Inc. (Django Nested Routes)
+Навчальний репозиторій із прикладами Python, Django, Django REST Framework, Flask, ООП та MVC. Більшість папок є окремими проєктами; їхні залежності встановлюються незалежно.
 
-Веб-проєкт на **Django 6.1** (Python 3.14), що демонструє повноцінну реалізацію архітектури корпоративного веб-сайту з **вкладеними маршрутами** (`nested routes`), динамічними параметрами (`<slug:country>`), регулярними виразами (`re_path`), автоматичною переадресацією, кастомною сторінкою помилки 404, сучасним UI/UX дизайном та кастомними middleware.
+## Вебпроєкти
 
----
+| Технологія | Проєкт | Запуск |
+|---|---|---|
+| Django | [python_nestedroutes](python_nestedroutes) | `uv run --project python_nestedroutes python python_nestedroutes/manage.py runserver` |
+| Django | [Django1](Django1), [Django2](Django2), [Django3](Django3) | `uv run --project <папка> python <папка>/manage.py runserver` |
+| Django | [DjangoAsyncDef4](DjangoAsyncDef4), [DjangoCBV4](DjangoCBV4), [DjangoDiffFiles5](DjangoDiffFiles5), [DjangoEncapsulation6](DjangoEncapsulation6), [DjangoFirst](DjangoFirst) | `uv run --project <папка> python <папка>/manage.py runserver` |
+| Django | [DjangoForms](DjangoForms), [DjangoMiddleWare10](DjangoMiddleWare10), [DjangoResponseClasses8](DjangoResponseClasses8), [DjangoTemperatureSensor7](DjangoTemperatureSensor7), [WetherForecastDjango3](WetherForecastDjango3) | `uv run --project <папка> python <папка>/manage.py runserver` |
+| Django REST Framework | [django_drf1](DjangoRESTFramework/django_drf1), [django_drf2](DjangoRESTFramework/django_drf2), [django_drf3](DjangoRESTFramework/django_drf3) | `uv run --project <папка> python <папка>/manage.py runserver` |
+| Django | [DjangoDBSQL](DjangoDBSQL/DjangoProject), [python_cortege](python_cortege-master/python_cortege-master) | Передавайте соответствующий вложенный путь в `--project` и к `manage.py` |
+| Flask | [Flask1](Flask1) | `uv run --project Flask1 python Flask1/app.py` |
+| Flask | [python_flask](python_flask), [pythonflask2](pythonflask2) | `uv run --project <папка> python <папка>/run.py` |
 
-## Структура розділів та маршрутизації
+## Інші вправи
 
-### Основні розділи (6 розділів):
-1. **Головна** (`/`) — презентаційний hero-банер, ключові метрики компанії, напрямки діяльності та швидкий перехід.
-2. **Про компанію** (`/about/`, підтримує підшляхи через `re_path`) — місія, корпоративні принципи та інженерні стандарти.
-3. **Керівництво** (`/management/`, з `re_path`) — склад ради директорів (CEO, CTO, Lead Architect, VP of Growth) з профілями та біографіями.
-4. **Новини** (`/news/`, з `re_path`) — актуальні події, релізи платформи Yellow Submarine та галузеві сертифікації.
-5. **Філії** (`/branches/`) — окремий додаток `branches` з каталогом міжнародних хабів та розділом історії.
-6. **Контакти** (`/contacts/`) — головний інформаційний центр, гаряча лінія та вибір локального представництва.
+Папки [OOPPython1](OOPPython1), [OOPPython2](OOPPython2), [CommonExampleClassPython7](CommonExampleClassPython7), [FirstClassinPython6](FirstClassinPython6), [LamdaPython4](LamdaPython4), [MVCOOP](MVCOOP), [PythonProject](PythonProject), [PythonProject1](PythonProject1), [PythonTkinter](PythonTkinter) та [AnyTopicFilePY](AnyTopicFilePY) містять консольні, графічні або навчальні приклади. Деякі інші папки зберігають конспекти й фрагменти коду, а не самостійні застосунки.
 
-### Підрозділи (по 3-4 підрозділи в кожному напрямку):
-* **Підрозділи додатку `branches`:**
-  * `/branches/london/` (також `/branches/London/`) — фінтех-хаб у Лондоні.
-  * `/branches/paris/` (також `/branches/Paris/`) — центр інновацій та дизайну в Парижі.
-  * `/branches/berlin/` (також `/branches/Berlin/`) — R&D кластер штучного інтелекту в Берліні.
-  * `/branches/history/` — розділ історії компанії з вкладеними сторінками:
-    * `/branches/history/dates/` — інтерактивна хронологічна шкала ключових дат (1878–2026).
-    * `/branches/history/facts/` — визначні факти про інфраструктуру та досягнення.
-* **Підрозділи контактів (`core:contacts_country`):**
-  * `/contacts/ukraine/` — центри розробки в Україні (Київ, Одеса).
-  * `/contacts/france/` — французький офіс зв'язків (Париж).
-  * `/contacts/austria/` — центральноєвропейський хаб (Відень).
-  * `/contacts/germany/` — німецьке представництво (Берлін).
+## Встановлення та перевірка
 
----
+Потрібні Python 3.15+ і [uv](https://docs.astral.sh/uv/). Для проєкту з `pyproject.toml` команди запускайте з кореня репозиторію, передаючи шлях у `--project`:
 
-## Обробка помилок та переадресація
-
-1. **Кастомна сторінка 404 (`404.html`):**
-   * При переході на будь-яку неіснуючу адресу (наприклад, `/contacts/unknown-country/` або `/any-random-url/`) відображається стилізована сторінка 404 з повідомленням, запитуваним шляхом та кнопками швидкого повернення.
-   * Підключено через `handler404 = 'core.views.custom_404_view'` у `company_site/urls.py`.
-2. **Автоматична переадресація (Redirects):**
-   * `/branch/` &rarr; `302 Redirect` на `/branches/`
-   * `/contact/` &rarr; `302 Redirect` на `/contacts/`
-   * `/history/` &rarr; `302 Redirect` на `/branches/history/`
-
----
-
-## UI / UX та статика
-
-* **Стилі (`static/css/style.css`):**
-  * Корпоративна кольорова гама (Navy, Slate, Vibrant Blue, Emerald, Amber).
-  * Адаптивна фіксована шапка сайту (Sticky Navbar) з автоматичним підсвічуванням активного пункту меню через `request.path`.
-  * Інформативні картки (`card-grid`), лічильники статистики, кольорові бейджі.
-  * Навігаційні ланцюжки («хлібні крихти» / Breadcrumbs) на всіх вкладених сторінках.
-  * Інтерактивна вертикальна шкала часу (Timeline) для дат.
-  * Повноцінний адаптивний футер із посиланнями на всі рівні сайту.
-
----
-
-## Кастомні Middleware
-
-1. **`log_requests`** (функціональний): фіксує метод, URL, статус-код і точний час виконання кожного HTTP-запиту в консоль.
-2. **`CustomHeaderMiddleware`** (класовий): додає HTTP-заголовки `X-Powered-By: ZemNyux 26/02/2026` та `X-Company-Name: ZemNyux Inc.`.
-
----
-
-## Запуск та перевірка
-
-### Запуск сервера розробки
 ```bash
-python manage.py runserver
+uv sync --project python_nestedroutes --locked
+uv run --project python_nestedroutes python python_nestedroutes/manage.py check
+uv run --project python_nestedroutes python python_nestedroutes/manage.py test
 ```
 
-### Запуск автоматичних тестів (20 тестів)
-```bash
-python manage.py test
-```
+Для запуску будь-якого іншого Django-проєкту з кореня замініть шлях на його папку і вкажіть відповідний шлях до `manage.py`. Для Flask-проєктів використовуйте повний шлях до `run.py` або `app.py`. Папки з фрагментами коду не мають окремого середовища залежностей.

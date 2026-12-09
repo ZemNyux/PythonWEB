@@ -30,9 +30,11 @@ class TaskController:
             flash('Завдання позначено як виконане!', 'success')
         else:
             flash('Завдання не знайдено', 'error')
-        return redirect(url_for('index'))         
+        return redirect(url_for('index'))
 
     def delete(self, task_id: int):
-        self.model.delete_task(task_id)
-        flash('Завдання видалено!', 'success')
-        return redirect(url_for('index'))         
+        if self.model.delete_task(task_id):
+            flash('Завдання видалено!', 'success')
+        else:
+            flash('Завдання не знайдено', 'error')
+        return redirect(url_for('index'))

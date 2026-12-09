@@ -32,5 +32,6 @@ class TaskModel:
         return False
 
     def delete_task(self, task_id: int) -> bool:
-        self._tasks = [t for t in self._tasks if t.id != task_id]
-        return True
+        initial_count = len(self._tasks)
+        self._tasks = [task for task in self._tasks if task.id != task_id]
+        return len(self._tasks) < initial_count

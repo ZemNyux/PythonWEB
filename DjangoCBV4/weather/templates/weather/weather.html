@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Погода в {{ city }}</title>
+</head>
+<body>
+  <main>
+    <h1>Погода в {{ city }}</h1>
+    {% if error %}
+      <p role="alert">{{ error }}</p>
+    {% else %}
+      <p>Температура: {{ temperature }} °C</p>
+      <p>Швидкість вітру: {{ wind }} км/год</p>
+    {% endif %}
+  </main>
+</body>
+</html>

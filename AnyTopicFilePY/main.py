@@ -1,14 +1,13 @@
 import tkinter as tk
 from tkinter import messagebox
+from pathlib import Path
 
 def analyze_profile():
     name = entry_name.get()
 
     try:
-        raw_matches = entry_matches.get().split(",")
-        matches = []
-        for m in raw_matches:
-            matches.append(int(m.strip()))
+        raw_matches = entry_matches.get().strip()
+        matches = [int(value.strip()) for value in raw_matches.split(",") if value.strip()]
 
         total_games = len(matches)
         avg_score = sum(matches) / total_games if total_games > 0 else 0
@@ -35,14 +34,16 @@ def analyze_profile():
         lbl_result.config(text=result_text, fg="#00ffcc")
 
         try:
-            filename = f"{name}_profile_report.txt"
-            file = open(filename, "w", encoding="utf8")
-            file.write(f"=== PROFILE REPORT ===\n")
-            file.write(f"Nickname: {player_profile['nickname']}\n")
-            file.write(f"Matches: {matches}\n")
-            file.write(f"Average: {player_profile['stats']['average_score']}\n")
-            file.write(f"Status: {player_profile['status']}\n")
-            file.close()
+            safe_name = "".join(char for char in name if char.isalnum() or char in "-_") or "player"
+            filename = Path(f"{safe_name}_profile_report.txt")
+            filename.write_text(
+                f"=== PROFILE REPORT ===\n"
+                f"Nickname: {player_profile['nickname']}\n"
+                f"Matches: {matches}\n"
+                f"Average: {player_profile['stats']['average_score']}\n"
+                f"Status: {player_profile['status']}\n",
+                encoding="utf-8",
+            )
 
             messagebox.showinfo("Успех", f"Отчет успешно сохранен в файл:\n{filename}")
         except Exception as file_error:
@@ -76,7 +77,6 @@ entry_matches = tk.Entry(root, font=("Arial", 11), width=30)
 entry_matches.pack(anchor="w", padx=40, pady=5)
 entry_matches.insert(0, "8, 9, 7, 10, 6")
 
-btn_analyze = tk.Label()
 btn_run = tk.Button(root, text="Анализировать и записать в файл", command=analyze_profile, bg="#007acc", fg="#ffffff",
                     font=("Arial", 11, "bold"), padx=10, pady=5)
 btn_run.pack(pady=20)

@@ -3,6 +3,6 @@ from . import views
 
 urlpatterns = [
     path('', views.branches_list, name='branches_list'),
-    path('London/', views.london, name='london'), 
-    path('Paris/', views.paris, name='paris'),
+    path('london/', views.london, name='london'),
+    path('paris/', views.paris, name='paris'),
 ]

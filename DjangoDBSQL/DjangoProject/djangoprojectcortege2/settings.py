@@ -67,18 +67,32 @@ WSGI_APPLICATION = 'djangoprojectcortege2.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': os.getenv('DB_ENGINE'),
-        'NAME': os.getenv('DB_NAME'),
-        'HOST': os.getenv('DB_HOST'),
-        'OPTIONS': {
-            'driver': os.getenv('DB_DRIVER'),
-            'trusted_connection': os.getenv('DB_TRUSTED_CONNECTION'),
-            'extra_params': os.getenv('DB_EXTRA_PARAMS'),
-        },
+DB_ENGINE = os.getenv('DB_ENGINE')
+if DB_ENGINE:
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': os.getenv('DB_NAME', ''),
+            'HOST': os.getenv('DB_HOST', ''),
+            'OPTIONS': {
+                key: value
+                for key, value in {
+                    'driver': os.getenv('DB_DRIVER'),
+                    'trusted_connection': os.getenv('DB_TRUSTED_CONNECTION'),
+                    'extra_params': os.getenv('DB_EXTRA_PARAMS'),
+                }.items()
+                if value
+            },
+        }
     }
-}
+else:
+    # Keep the project runnable without an external SQL Server instance.
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation

@@ -113,23 +113,25 @@ class WeatherAsyncTemplateView(TemplateView):
   template_name = 'weather/weather.html'
 
   async def get(self, request, *args, **kwargs):
-    async with httpx.AsyncClient() as client:
-      response = await client.get(
-          'https://api.open-meteo.com/v1/forecast',
-          params={
-              'latitude': 42.6975,
-              'longitude': 23.3242,
-              'current_weather': 'true',
-          },
-      )
-
-    data = response.json()['current_weather']
-
-    context = {
-        'city': 'Софія',
-        'temperature': data['temperature'],
-        'wind': data['windspeed'],
-    }
+    context = {'city': 'Софія'}
+    try:
+      async with httpx.AsyncClient(timeout=8.0) as client:
+        response = await client.get(
+            'https://api.open-meteo.com/v1/forecast',
+            params={
+                'latitude': 42.6975,
+                'longitude': 23.3242,
+                'current_weather': 'true',
+            },
+        )
+        response.raise_for_status()
+        data = response.json()['current_weather']
+      context.update({
+          'temperature': data['temperature'],
+          'wind': data['windspeed'],
+      })
+    except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
+      context['error'] = f'Не вдалося завантажити погоду: {error}'
 
     return self.render_to_response(context)
 
