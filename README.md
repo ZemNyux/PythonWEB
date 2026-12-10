@@ -1,134 +1,179 @@
-# Корпоративний веб-портал ZemNyux Inc. (Django Nested Routes)
+<div align="center">
 
-Веб-проєкт на **Django 6.1** (Python **3.14+**), що демонструє архітектуру корпоративного сайту з **вкладеними маршрутами** (`nested routes`), динамічними параметрами (`<slug:...>`), регулярними виразами (`re_path`), переадресацією, кастомним 404, моделями/формами, сучасним UI та кастомними middleware.
+# 🌐 ZemNyux Inc. — Корпоративний веб-портал та Дашборд
+
+**Повноцінний full-stack проєкт на Django 6.1, Django REST Framework та React (Vite), розгорнутий у продакшені на Vercel.**
+
+[![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-6.1-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![DRF](https://img.shields.io/badge/Django_REST-API-ff1709?style=for-the-badge&logo=django&logoColor=white)](https://www.django-rest-framework.org/)
+[![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/Neon-PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
+[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+
+[🚀 Веб-портал](https://python-web-master.vercel.app/) · [📊 React-дашборд](https://python-web-dashboard.vercel.app/) · [⚡ REST API](https://python-web-master.vercel.app/api/) · [🛡️ Адмін-панель](https://python-web-master.vercel.app/admin/)
+
+</div>
 
 ---
 
-## Швидкий старт
+## 🔗 Живі посилання (Production)
+
+| Компонент | URL | Опис |
+| :--- | :--- | :--- |
+| **Корпоративний портал** | [python-web-master.vercel.app](https://python-web-master.vercel.app/) | Основний Django-сайт із вкладеними маршрутами та авторизацією |
+| **React-дашборд** | [python-web-dashboard.vercel.app](https://python-web-dashboard.vercel.app/) | Окремий SPA-клієнт на React + Vite для перегляду даних компанії |
+| **REST API (DRF)** | [python-web-master.vercel.app/api/](https://python-web-master.vercel.app/api/) | Browsable API та JSON-колекції (`?format=json`) |
+| **Агрегований API** | [python-web-master.vercel.app/api/company/](https://python-web-master.vercel.app/api/company/) | Ендпоїнт, з якого отримує дані React-дашборд |
+| **Control Room (Admin)** | [python-web-master.vercel.app/admin/](https://python-web-master.vercel.app/admin/) | Кастомна адмін-панель ZemNyux у темній бірюзовій палітрі |
+
+---
+
+## 🏗️ Архітектура проєкту
+
+```text
+┌─────────────────────────────┐         GET /api/company/         ┌─────────────────────────────┐
+│   React + Vite Dashboard    │ ────────────────────────────────► │    Django 6.1 + DRF API     │
+│  (python-web-dashboard)     │ ◄──────────────────────────────── │    (python-web-master)      │
+└─────────────────────────────┘               JSON                └──────────────┬──────────────┘
+                                                                                 │
+                                                     ┌───────────────────────────┴───────────────────────────┐
+                                                     ▼                                                       ▼
+                                       ┌──────────────────────────┐                            ┌──────────────────────────┐
+                                       │     Neon PostgreSQL      │                            │       Vercel Blob        │
+                                       │  (Production Database)   │                            │     (Media Storage)      │
+                                       └──────────────────────────┘                            └──────────────────────────┘
+```
+
+- **Локально:** SQLite (`db.sqlite3`) + локальна папка `media/`.
+- **У продакшені (Vercel):** Neon PostgreSQL + Vercel Blob Storage + автоматичні міграції під час збірки через `build.py`.
+
+---
+
+## ✨ Основні можливості
+
+### 🧭 Маршрутизація та архітектура URL
+- **Основні розділи:** Головна (`/`), Про компанію (`/about/`), Керівництво (`/management/`), Новини (`/news/`), Філії (`/branches/`), Контакти (`/contacts/`).
+- **Вкладені маршрути (`nested routes`) та динамічні параметри:**
+  - `/branches/london|paris|berlin/` — деталі філій (єдиний generic view).
+  - `/branches/London/` → **302 Redirect** на lowercase-канон.
+  - `/branches/history/`, `/branches/history/dates/`, `/branches/history/facts/`.
+  - `/contacts/<slug:country>/` — представництва (`ukraine`, `france`, `austria`, `germany`).
+- **Переадресації (Redirects):** `/branch/` → `/branches/`, `/contact/` → `/contacts/`, `/history/` → `/branches/history/`, а також канонізація шляхів `/news/...`, `/about/...`, `/management/...`.
+- **Кастомна сторінка 404** у фірмовому стилі порталу.
+
+### 🗄️ Моделі, База даних та Кастомна адмінка
+Контент наповнюється автоматично через seed-міграції (`company.0002_seed_demo_data` та міграції `core` / `branches`).
+
+**Додаток `company` («Моя компанія»):**
+
+| Модель | Призначення | Основні поля |
+| :--- | :--- | :--- |
+| `Department` | Відділ | `name`, `code`, `description`, `head_name`, `is_active` |
+| `Employee` | Працівник | `full_name`, `position`, `email`, `phone`, `department` |
+| `Project` | Проєкт | `title`, `code`, `status`, `budget`, `start_date`, `image` |
+| `Client` | Клієнт | `name`, `industry`, `contact_email`, `country`, `is_active` |
+| `Contract` | Договір | `number`, `title`, `amount`, `signed_on`, `client` |
+
+- **ZemNyux Control Room (`/admin/`):** кастомізована адмін-панель у темній бірюзовій палітрі зі швидкими переходами до реєстрів, пошуком, фільтрами та завантаженням зображень проєктів.
+- **Аутентифікація:** `/accounts/register/`, `/accounts/login/`, `/accounts/logout/` на базі `auth_user` із хешуванням паролів та сесіями в БД (головна сторінка `/` доступна авторизованим користувачам).
+
+### ⚙️ Middleware, Шаблони та UI
+- **Кастомні Middleware:**
+  1. `log_requests` — логування HTTP-методу, URL, статусу відповіді та часу виконання.
+  2. `CustomHeaderMiddleware` — додавання заголовків `X-Powered-By` та `X-Company-Name`.
+- **Шаблони та фільтри:**
+  - Власні сутності у `core/entities.py` (`MetricCard`, `ServiceOffer`, `LeaderProfile`).
+  - Наслідування від `base.html`, теги `{% with %}`, `{% if %}`, `{% for %}`, стандартні фільтри (`length`, `date`, `truncatewords`, `upper`, `default`).
+  - Кастомні фільтри у `core/templatetags/company_extras.py`: `format_phone`, `status_badge`.
+- **Дизайн:** типографіка **Manrope** + **Source Serif 4**, палітра *ink / teal*, sticky navbar, breadcrumbs, timeline та інтерактивна форма звернень.
+
+---
+
+## ⚡ REST API («Моя Компанія»)
+
+Усі колекції доступні через Django REST Framework (Browsable API або чистий JSON через `?format=json`):
+
+| Колекція | Список (GET) | Деталі запису (GET) |
+| :--- | :--- | :--- |
+| **Відділи** | `/api/departments/` | `/api/departments/<id>/` |
+| **Працівники** | `/api/employees/` | `/api/employees/<id>/` |
+| **Проєкти** | `/api/projects/` | `/api/projects/<id>/` |
+| **Клієнти** | `/api/clients/` | `/api/clients/<id>/` |
+| **Договори** | `/api/contracts/` | `/api/contracts/<id>/` |
+| **Усі дані (для React)** | `/api/company/` | — |
+
+> *Примітка:* API працює в режимі читання (`read-only`); створення та редагування записів виконується через захищену адмін-панель `/admin/`.
+
+---
+
+## 🚀 Швидкий старт (Локальна розробка)
+
+### 1. Запуск Django-бэкенду
 
 ```bash
-cp .env.example .env          # задайте DJANGO_SECRET_KEY
+# Клонування репозиторію та підготовка .env
+cp .env.example .env
+
+# Встановлення залежностей (через uv)
 uv sync
+
+# Застосування міграцій (автоматично створює демо-дані)
 uv run python manage.py migrate
+
+# (Опціонально) Створення адміністратора
+uv run python manage.py createsuperuser
+
+# Запуск сервера розробки
 uv run python manage.py runserver
 ```
 
-Налаштування через змінні середовища / `.env`:
-- `DJANGO_SECRET_KEY` — секретний ключ (обовʼязково змінити поза локальною розробкою)
-- `DJANGO_DEBUG` — `1` або `0`
-- `DJANGO_ALLOWED_HOSTS` — список через кому
+### 2. Запуск React-дашборду
 
----
-
-## Структура розділів та маршрутизації
-
-### Основні розділи
-1. **Головна** (`/`)
-2. **Про компанію** (`/about/`; вкладені шляхи редіректять на канонічний URL)
-3. **Керівництво** (`/management/`)
-4. **Новини** (`/news/`)
-5. **Філії** (`/branches/`) — додаток `branches`
-6. **Контакти** (`/contacts/`) — список країн + форма звернення
-
-### Підрозділи
-* `/branches/london|paris|berlin/` — деталі філії (один generic view)
-* `/branches/London/` тощо → **302** на lowercase-канон
-* `/branches/history/`, `/branches/history/dates/`, `/branches/history/facts/`
-* `/contacts/<slug:country>/` — представництва (ukraine, france, austria, germany)
-
-### Redirects
-* `/branch/` → `/branches/`
-* `/contact/` → `/contacts/`
-* `/history/` → `/branches/history/`
-* `/news/...`, `/about/...`, `/management/...` → канонічні розділи
-
----
-
-## Моделі та адмінка
-
-Контент порталу зберігається в БД (SQLite) і наповнюється seed-міграціями:
-- `core`: статистика, напрямки, принципи, новини, керівництво, представництва, запити з форми
-- `branches`: філії, хронологія, факти
-
-### Додаток `company` («Моя компанія») — 5 сутностей
-У моделях `company` поля редагуються через Django Admin. Після `migrate` у `db.sqlite3` з’являються демонстраційні записи:
-
-| Модель | Призначення | Поля |
-|--------|-------------|------|
-| `Department` | Відділ | name, code, description, head_name, is_active |
-| `Employee` | Працівник | full_name, position, email, phone, department |
-| `Project` | Проєкт | title, code, status, budget, start_date, image |
-| `Client` | Клієнт | name, industry, contact_email, country, is_active |
-| `Contract` | Договір | number, title, amount, signed_on, client |
-
-Адмінка: `/admin/` (після `createsuperuser`). У формі проєкту можна прикріпити зображення: воно зберігається у `media/projects/` і показується в списку та картці редагування. Для локального запуску файли доступні за `/media/`; папка `media/` не додається до Git.
-
-### Кастомна панель керування
-
-`/admin/` оформлена як панель ZemNyux у темній бірюзовій палітрі: огляд реєстрів, швидкі переходи до таблиць, пошук, фільтри та стандартні форми Django для створення й редагування записів. Міграція `company.0002_seed_demo_data` додає демонстраційні відділи, працівників, проєкти, клієнтів і договори під час `migrate`.
-
-### Реєстрація та вхід на сайт
-
-- `/accounts/register/` — реєстрація за логіном, email і паролем із підтвердженням; після реєстрації користувач одразу входить.
-- `/accounts/login/` і `/accounts/logout/` — вхід та вихід.
-- Головна сторінка `/` доступна лише після входу; у шапці показується привітання з логіном.
-- Акаунти зберігаються у стандартній таблиці Django `auth_user`, паролі зберігаються як хеші; сесії також використовують БД.
-
----
-
-## Middleware
-1. `log_requests` — лог методу, URL, статусу та часу
-2. `CustomHeaderMiddleware` — `X-Powered-By`, `X-Company-Name`
-
----
-
-## UI
-* Шрифти: **Manrope** + **Source Serif 4**
-* Палітра: ink / teal (без дефолтного «AI purple»)
-* Sticky navbar, breadcrumbs, timeline, форма контактів
-
----
-
-## Шаблони (лабораторне завдання)
-
-1. **Складні словники + власні класи** (`core/entities.py`): `MetricCard`, `ServiceOffer`, `LeaderProfile` передаються у `portal_data` / `board_data`.
-2. У шаблонах використано `{% with %}`, `{% if %}…{% else %}…{% endif %}`, `{% for %}`.
-3. Стандартні фільтри: `length`, `date`, `truncatewords`, `upper`, `default`.
-4. Кастомні фільтри: `format_phone`, `status_badge` (`core/templatetags/company_extras.py`).
-5. Наслідування: розділи `{% extends 'base.html' %}` і перевизначають блоки `title`, `brand_name`, `page_intro`, `content`, `footer_note`.
-
-## Окремий React-клієнт
-
-У папці [`react-client/`](react-client/) розміщено окремий React-застосунок для панелі компанії. Він отримує дані з Django API `GET /api/company/` та показує відділи, працівників, проєкти, клієнтів і договори.
-
-## REST API для «Моя Компанія»
-
-Дані також доступні як окремі колекції Django REST Framework. Відкрийте `/api/` для каталогу ендпоїнтів і Browsable API або додайте `?format=json`, щоб переглянути чистий JSON.
-
-| Колекція | Список | Один запис |
-| --- | --- | --- |
-| Відділи | `/api/departments/` | `/api/departments/<id>/` |
-| Працівники | `/api/employees/` | `/api/employees/<id>/` |
-| Проєкти | `/api/projects/` | `/api/projects/<id>/` |
-| Клієнти | `/api/clients/` | `/api/clients/<id>/` |
-| Договори | `/api/contracts/` | `/api/contracts/<id>/` |
-
-Ендпоїнти доступні для читання; зміни даних виконуються через Django Admin. `/api/company/` залишається сумісним агрегованим маршрутом для React-клієнта.
-
-Запуск локально:
+У другому вікні термінала:
 
 ```bash
-# термінал 1 — корінь Django-проєкту
-python manage.py runserver
-
-# термінал 2
 cd react-client
 npm install
 npm run dev
 ```
 
-Відкрийте адресу Vite (типово `http://localhost:5173`). Для роботи клієнта потрібен запущений Django-сервер на `http://127.0.0.1:8000`.
+Відкрийте у браузері `http://localhost:5173` (переконайтеся, що Django-сервер запущений на `http://127.0.0.1:8000`).
 
-## Деплой на Vercel
+---
 
-Покрокова інструкція з PostgreSQL, Vercel Blob, змінними середовища та окремим деплоєм React-клієнта описана у [`DEPLOY_VERCEL.md`](DEPLOY_VERCEL.md). Django автоматично визначається за `manage.py`; `build.py` запускає міграції при білді. Локально проєкт і далі використовує SQLite та `media/`.
+## 🔐 Змінні середовища (`.env`)
+
+| Змінна | Призначення | Приклад / Значення |
+| :--- | :--- | :--- |
+| `DJANGO_SECRET_KEY` | Секретний ключ Django (обов'язково змінити у prod) | `django-insecure-...` |
+| `DJANGO_DEBUG` | Режим налагодження (`1` — локально, `0` — prod) | `1` / `0` |
+| `DJANGO_ALLOWED_HOSTS` | Дозволені хости через кому | `localhost,127.0.0.1` |
+| `DATABASE_URL` | Підключення до Neon PostgreSQL *(Production)* | `postgresql://...` |
+| `BLOB_READ_WRITE_TOKEN` | Токен Vercel Blob для медіафайлів *(Production)* | `vercel_blob_rw_...` |
+| `VITE_API_URL` | URL API бэкенду для React-клієнта *(у `react-client/`)* | `https://python-web-master.vercel.app/api/company/` |
+
+---
+
+## 📁 Структура проєкту
+
+```text
+PythonWEB-master/
+├── company_site/        # Налаштування Django, кореневий urls.py, WSGI/ASGI
+├── core/                # Основні сторінки, entities.py, кастомні templatetags
+├── branches/            # Додаток філій, історія, факти
+├── company/             # Додаток «Моя компанія» (моделі, DRF API, seed-міграції)
+├── middleware/          # Кастомні middleware (логування та заголовки)
+├── templates/           # HTML-шаблони порталу та кастомної адмінки (admin/)
+├── static/              # CSS-стилі (style.css, admin.css)
+├── react-client/        # Окремий React + Vite дашборд
+├── build.py             # Скрипт автоматичних міграцій для Vercel
+├── pyproject.toml       # Конфігурація залежностей та білду
+└── DEPLOY_VERCEL.md     # Детальна інструкція з деплою на Vercel
+```
+
+---
+
+## ☁️ Деплой на Vercel
+
+Покрокова інструкція з налаштування Neon PostgreSQL, Vercel Blob, змінних середовища та окремого деплою React-клієнта знаходиться у файлі [`DEPLOY_VERCEL.md`](DEPLOY_VERCEL.md).
