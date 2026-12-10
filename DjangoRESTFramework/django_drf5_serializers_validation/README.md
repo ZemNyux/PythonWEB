@@ -4,3 +4,27 @@
 
 змінено файл views.py
 
+------------------------------------------------------
+
+serializer
+
+@api_view(['GET'])
+def artist_list(request):
+    artists = Artist.objects.all()
+    serializer = ArtistSerializer(artists, many=True) # завдяки серіалізатору можна перетворити список об'єктів Artist в список словників, які можуть бути легко перетворені в JSON
+    return Response(serializer.data) # обсяг коду суттєво зменшується, бо не потрібно вручну створювати словник для кожного виконавця
+
+ without serializers:
+ 
+@api_view(['GET'])
+def artist_list(request):
+    """GET /api/artists/ - Список усіх виконавців"""
+    artists = Artist.objects.all()
+    data = [{
+        'id': a.id,
+        'name': a.name,
+        'slug': a.slug,
+        'country': a.country,
+        'image': a.image.url if a.image else None,
+    } for a in artists]
+    return Response(data)
