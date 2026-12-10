@@ -8,11 +8,9 @@
 
 ```bash
 cp .env.example .env          # задайте DJANGO_SECRET_KEY
-source .venv/bin/activate     # або створіть venv на Python 3.14+
-pip install "django>=6.1.3" "djangorestframework>=3.18.3" "pillow>=13.0.0"
-python manage.py migrate
-python manage.py runserver
-python manage.py test
+uv sync
+uv run python manage.py migrate
+uv run python manage.py runserver
 ```
 
 Налаштування через змінні середовища / `.env`:
@@ -74,7 +72,7 @@ python manage.py test
 - `/accounts/register/` — реєстрація за логіном, email і паролем із підтвердженням; після реєстрації користувач одразу входить.
 - `/accounts/login/` і `/accounts/logout/` — вхід та вихід.
 - Головна сторінка `/` доступна лише після входу; у шапці показується привітання з логіном.
-- Акаунти зберігаються в пам'яті процесу, а не в моделях чи БД; паролі зберігаються як хеші. Після перезапуску сервера пам'ять очищається, тому облікові записи потрібно створити знову.
+- Акаунти зберігаються у стандартній таблиці Django `auth_user`, паролі зберігаються як хеші; сесії також використовують БД.
 
 ---
 
@@ -130,3 +128,7 @@ npm run dev
 ```
 
 Відкрийте адресу Vite (типово `http://localhost:5173`). Для роботи клієнта потрібен запущений Django-сервер на `http://127.0.0.1:8000`.
+
+## Деплой на Vercel
+
+Покрокова інструкція з PostgreSQL, Vercel Blob, змінними середовища та окремим деплоєм React-клієнта описана у [`DEPLOY_VERCEL.md`](DEPLOY_VERCEL.md). Django автоматично визначається за `manage.py`; `build.py` запускає міграції при білді. Локально проєкт і далі використовує SQLite та `media/`.

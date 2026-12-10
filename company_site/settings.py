@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -20,17 +23,41 @@ def _load_dotenv(dotenv_path: Path) -> None:
 
 _load_dotenv(BASE_DIR / '.env')
 
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'dev-only-insecure-key-change-me-before-deploy',
-)
+ON_VERCEL = os.environ.get('VERCEL') == '1'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if ON_VERCEL:
+        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY in Vercel Environment Variables.')
+    SECRET_KEY = 'dev-only-insecure-key-change-me-before-deploy'
 
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+DEBUG = not ON_VERCEL and os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',')
     if host.strip()
+]
+if ON_VERCEL:
+    ALLOWED_HOSTS.append('.vercel.app')
+    vercel_url = os.environ.get('VERCEL_URL')
+    if vercel_url:
+        ALLOWED_HOSTS.append(vercel_url.removeprefix('https://').removeprefix('http://').split('/')[0])
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+if ON_VERCEL:
+    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
+
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        'DJANGO_CORS_ALLOWED_ORIGINS',
+        'http://localhost:5173,http://127.0.0.1:5173',
+    ).split(',')
+    if origin.strip()
 ]
 
 INSTALLED_APPS = [
@@ -78,12 +105,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'company_site.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': str(BASE_DIR / 'db.sqlite3'),
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if ON_VERCEL and not DATABASE_URL:
+    raise ImproperlyConfigured('Attach a PostgreSQL database and set DATABASE_URL in Vercel.')
+
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0,
+            conn_health_checks=True,
+            ssl_require=ON_VERCEL,
+        ),
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': str(BASE_DIR / 'db.sqlite3'),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -105,6 +146,21 @@ STATIC_ROOT = str(BASE_DIR / 'staticfiles')
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'company.storage.VercelBlobStorage' if ON_VERCEL else 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
+if ON_VERCEL and not os.environ.get('BLOB_READ_WRITE_TOKEN'):
+    raise ImproperlyConfigured('Create a Vercel Blob store and set BLOB_READ_WRITE_TOKEN.')
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [

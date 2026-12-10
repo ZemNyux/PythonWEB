@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .accounts_memory import account_for_username, authenticate_account, create_account
+from .accounts import account_for_username, authenticate_account, create_account
 from .entities import LeaderProfile, MetricCard, ServiceOffer
 from .forms import AccountLoginForm, ContactInquiryForm, ProductComplaintForm, RegistrationForm
 from .models import (

@@ -369,6 +369,9 @@ __pycache__/
 *$py.class
 *.sqlite3
 .env
+.env.local
+.env.*.local
+.vercel/
 .venv/
 env/
 venv/

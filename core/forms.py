@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.contrib.auth.validators import UnicodeUsernameValidator
 
-from .accounts_memory import email_exists, username_exists
+from .accounts import email_exists, username_exists
 from .models import ContactInquiry
 
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
@@ -36,7 +37,12 @@ def api_company(request):
         })
 
     origin = request.headers.get('Origin', '')
-    if origin in ('http://localhost:5173', 'http://127.0.0.1:5173'):
+    vercel_preview_origin = (
+        settings.ON_VERCEL
+        and origin.startswith('https://')
+        and origin.endswith('.vercel.app')
+    )
+    if origin in settings.CORS_ALLOWED_ORIGINS or vercel_preview_origin:
         response['Access-Control-Allow-Origin'] = origin
         response['Vary'] = 'Origin'
         response['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
