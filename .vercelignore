@@ -9,3 +9,7 @@ staticfiles/
 *.sln
 *.slnx
 *.pyproj
+.env
+.env.local
+.idea/
+__pycache__/

@@ -381,3 +381,5 @@ ENV/
 staticfiles/
 media/
 .DS_Store
+.vercel
+.env*
