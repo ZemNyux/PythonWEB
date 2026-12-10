@@ -1,0 +1,7 @@
+{% load static %}<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWAPI · Galactic Analytics</title><link rel="stylesheet" href="{% static 'galaxy/style.css' %}"></head>
+<body><div class="stars"></div><header><a class="brand" href="/">✦ SWAPI <small>GALACTIC ANALYTICS</small></a>
+<nav><a href="/#analytics">Аналітика</a><a href="/#gravity">Гравітація</a><a href="/api/">REST API</a><a href="/admin/">Admin</a></nav></header>
+<main>{% block content %}{% endblock %}</main><footer>НЕОФІЦІЙНИЙ НАВЧАЛЬНИЙ ПРОЄКТ · <a href="https://swapi.dev/documentation">SWAPI</a> · MAY THE FORCE BE WITH YOU</footer>
+{% block scripts %}{% endblock %}</body></html>
