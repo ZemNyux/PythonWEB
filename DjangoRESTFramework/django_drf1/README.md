@@ -20,3 +20,5 @@ REST
 2) DRF
 3) FastAPI
 4) django ninja
+
+<img width="692" height="462" alt="image" src="https://github.com/user-attachments/assets/05ef6077-0cea-4fcd-9efb-27e8fcdea713" />
