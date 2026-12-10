@@ -42,3 +42,8 @@ PROBLEM:
 оновити один запис
 видалити один запис
  
+
+
+ViewSets + Routers
+
+https://github.com/ZemNyux/PythonWEB/blob/main/DjangoRESTFramework/ViewSets%20%2B%20Routers/different%20files.py
