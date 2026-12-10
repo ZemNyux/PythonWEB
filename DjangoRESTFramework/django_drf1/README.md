@@ -10,6 +10,8 @@ https://github.com/encode/django-rest-framework
 
 https://fastapi.tiangolo.com/
 
+https://github.com/fastapi/fastapi
+
 REST
  
 1) vanilla django
