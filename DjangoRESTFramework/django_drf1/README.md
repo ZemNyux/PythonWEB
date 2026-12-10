@@ -12,6 +12,8 @@ https://fastapi.tiangolo.com/
 
 https://github.com/fastapi/fastapi
 
+https://chatgpt.com/share/6b1abef8-a294-83eb-aa0a-989fd544197a
+
 REST
  
 1) vanilla django
